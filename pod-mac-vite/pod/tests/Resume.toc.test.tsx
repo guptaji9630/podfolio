@@ -57,9 +57,9 @@ describe('Resume Table of Contents & Deep Linking', () => {
       fireEvent.click(tocButton);
     });
 
-    // Active section should update
+    // Active section should update (aria-current="true")
     const activeButton = screen.getByRole('button', { name: 'Technical Skills' });
-    expect(activeButton).toHaveAttribute('aria-current', 'section');
+    expect(activeButton).toHaveAttribute('aria-current', 'true');
   });
 
   it('TOC is sidebar on desktop, drawer on mobile', () => {

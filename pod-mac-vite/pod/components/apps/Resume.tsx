@@ -54,7 +54,7 @@ export const Resume: React.FC = () => {
   const downloadingRef = React.useRef(false);
   const abortControllerRef = React.useRef<AbortController | null>(null);
   const tocRef = React.useRef<HTMLDivElement>(null);
-  const sectionRefs = React.useRef<Record<string, HTMLDivElement>>({});
+  const sectionRefs = React.useRef<Record<string, HTMLElement>>({});
 
   // Mobile detection
   React.useEffect(() => {
@@ -205,7 +205,7 @@ export const Resume: React.FC = () => {
                       ? 'bg-primary/20 text-primary'
                       : 'text-white/70 hover:text-white hover:bg-white/10'
                   }`}
-                  aria-current={activeSection === section.id ? 'section' : undefined}
+                  aria-current={activeSection === section.id ? 'true' : undefined}
                 >
                   {section.title}
                 </motion.button>
@@ -308,7 +308,7 @@ export const Resume: React.FC = () => {
                         ? 'bg-primary/10 text-primary'
                         : 'text-slate-700 hover:text-slate-900 hover:bg-slate-100'
                     }`}
-                    aria-current={activeSection === section.id ? 'section' : undefined}
+                    aria-current={activeSection === section.id ? 'true' : undefined}
                   >
                     {section.title}
                   </motion.button>

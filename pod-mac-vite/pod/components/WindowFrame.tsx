@@ -53,9 +53,48 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
 
   const dragStartPos = useRef({ x: 0, y: 0 });
   const resizeStartSize = useRef({ w: 0, h: 0, x: 0, y: 0 });
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
   // Check if this window has been opened before (globally)
   const hasOpenedBefore = openedWindows.has(app.id);
+
+  // Touch handlers for mobile swipe-down-to-minimize
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (!isMobile) return;
+    const touch = e.touches[0];
+    touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isMobile || !touchStartRef.current) return;
+    const touch = e.touches[0];
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    const deltaX = touch.clientX - touchStartRef.current.x;
+
+    // If horizontal movement exceeds vertical, it's a horizontal scroll - don't prevent
+    if (Math.abs(deltaX) > Math.abs(deltaY)) {
+      touchStartRef.current = null; // Cancel swipe detection
+      return;
+    }
+
+    // Prevent default only for significant vertical swipe down
+    if (deltaY > 10) {
+      e.preventDefault();
+    }
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (!isMobile || !touchStartRef.current) return;
+    const touch = e.changedTouches[0];
+    const deltaY = touch.clientY - touchStartRef.current.y;
+    const deltaX = touch.clientX - touchStartRef.current.x;
+
+    // Swipe down threshold: 60px vertical, less than 40px horizontal
+    if (deltaY > 60 && Math.abs(deltaX) < 40) {
+      onMinimize();
+    }
+    touchStartRef.current = null;
+  };
 
   const handleMouseDown = (e: React.MouseEvent) => {
     if (isMobile) return;
@@ -171,6 +210,10 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         transition={{ ...springConfig400, delay: 0.1 }}
         className="h-10 bg-[#2c2c2e]/60 border-b border-black/40 flex items-center px-4 shrink-0 cursor-move select-none relative z-50"
         onMouseDown={handleMouseDown}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        onTouchCancel={() => { touchStartRef.current = null; }}
       >
         <div className="flex items-center gap-2 absolute left-4">
           <motion.button

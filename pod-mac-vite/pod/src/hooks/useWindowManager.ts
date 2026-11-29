@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { AppId, AppWindow } from '../types';
 
 export const useWindowManager = (initialWindows: AppWindow[]) => {
@@ -6,6 +6,14 @@ export const useWindowManager = (initialWindows: AppWindow[]) => {
   const [activeApp, setActiveApp] = useState<AppId>(
     initialWindows.find(w => w.isOpen)?.id || 'about'
   );
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   const updateWindow = useCallback((id: AppId, updates: Partial<AppWindow>) => {
     setWindows(prev => prev.map(w => (w.id === id ? { ...w, ...updates } : w)));
@@ -13,11 +21,20 @@ export const useWindowManager = (initialWindows: AppWindow[]) => {
 
   const openApp = useCallback(
     (id: AppId) => {
-      const maxZ = Math.max(...windows.map(w => w.zIndex)) + 1;
-      updateWindow(id, { isOpen: true, isMinimized: false, zIndex: maxZ });
+      // On mobile, close all other windows before opening new one
+      if (isMobile) {
+        setWindows(prev => prev.map(w => 
+          w.id === id 
+            ? { ...w, isOpen: true, isMinimized: false }
+            : { ...w, isOpen: false }
+        ));
+      } else {
+        const maxZ = Math.max(...windows.map(w => w.zIndex)) + 1;
+        updateWindow(id, { isOpen: true, isMinimized: false, zIndex: maxZ });
+      }
       setActiveApp(id);
     },
-    [windows, updateWindow]
+    [windows, updateWindow, isMobile]
   );
 
   const closeApp = useCallback(
@@ -50,5 +67,6 @@ export const useWindowManager = (initialWindows: AppWindow[]) => {
     closeApp,
     focusApp,
     minimizeApp,
+    isMobile,
   };
 };

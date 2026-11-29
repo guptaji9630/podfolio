@@ -114,6 +114,9 @@ export const Chat: React.FC = () => {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
+        role="log"
+        aria-live="polite"
+        aria-atomic="false"
       >
         {/* Pull-to-refresh indicator */}
         {isPulling && pullDistance > 0 && (
@@ -181,8 +184,8 @@ export const Chat: React.FC = () => {
           ))}
         </AnimatePresence>
         {isTyping && (
-          <motion.div className="flex justify-start">
-            <div className="bg-white/10 px-3 md:px-4 py-2 md:py-2.5 rounded-2xl rounded-tl-none border border-white/5">
+          <motion.div className="flex justify-start" aria-live="polite" aria-busy="true" aria-atomic="true">
+            <div className="bg-white/10 px-3 md:px-4 py-2 md:py-2.5 rounded-2xl rounded-tl-none border border-white/5" role="status">
               <motion.div
                 className="flex gap-1"
                 variants={typingVariants}
@@ -191,12 +194,13 @@ export const Chat: React.FC = () => {
                 <motion.div className="w-1.5 h-1.5 bg-white/40 rounded-full" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }} />
                 <motion.div className="w-1.5 h-1.5 bg-white/40 rounded-full" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }} />
               </motion.div>
+              <span className="sr-only">AI is typing</span>
             </div>
           </motion.div>
         )}
       </motion.div>
 
-      {error && <p role="alert" className="px-4 py-2 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" aria-live="assertive" className="px-4 py-2 text-xs text-red-300">{error}</p>}
       <a href="/mcp" target="_blank" rel="noreferrer" className="px-4 py-2 text-xs text-blue-300 hover:underline">Try the canvas playground ↗</a>
       {/* Input */}
       <motion.div
@@ -213,12 +217,16 @@ export const Chat: React.FC = () => {
             onKeyDown={handleKeyDown}
             placeholder="Type a message..."
             disabled={isTyping}
+            aria-label="Chat input"
+            aria-describedby="send-button"
             whileFocus={{ boxShadow: '0 0 0 3px rgba(var(--accent-color-rgb, 10, 132, 255), 0.3)' }}
             className="flex-1 bg-white/5 border border-white/10 rounded-full px-3 md:px-4 py-2 text-xs md:text-sm text-white focus:outline-none focus:ring-1 focus:ring-primary transition-all disabled:opacity-50"
           />
           <motion.button
+            id="send-button"
             onClick={handleSend}
             disabled={!input.trim() || isTyping}
+            aria-label="Send message"
             whileHover={{ scale: 1.1, rotate: 15 }}
             whileTap={{ scale: 0.9 }}
             className="w-8 h-8 md:w-9 md:h-9 bg-primary text-white rounded-full flex items-center justify-center disabled:opacity-50 transition-all shrink-0"

@@ -29,12 +29,43 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
   children
 }) => {
   const [isMobile, setIsMobile] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
+
+  // Focus management refs
+  const containerRef = useRef<HTMLDivElement>(null);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const focusableElementsRef = useRef<HTMLElement[]>([]);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
     checkMobile();
     window.addEventListener('resize', checkMobile);
     return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
+  useEffect(() => {
+    setIsMounted(true);
+    // Store previously focused element
+    previouslyFocusedRef.current = document.activeElement as HTMLElement;
+    
+    // Focus first focusable element in dialog
+    const container = containerRef.current;
+    if (container) {
+      const focusableElements = container.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      focusableElementsRef.current = Array.from(focusableElements);
+      if (focusableElementsRef.current.length > 0) {
+        focusableElementsRef.current[0].focus();
+      }
+    }
+    
+    return () => {
+      // Restore focus to previously focused element on unmount
+      if (previouslyFocusedRef.current) {
+        previouslyFocusedRef.current.focus();
+      }
+    };
   }, []);
 
   const [size, setSize] = useState({
@@ -57,6 +88,34 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
 
   // Check if this window has been opened before (globally)
   const hasOpenedBefore = openedWindows.has(app.id);
+
+  // Focus trap handler
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      onClose();
+      return;
+    }
+
+    if (e.key === 'Tab') {
+      const focusableElements = focusableElementsRef.current;
+      if (focusableElements.length === 0) return;
+
+      const currentIndex = focusableElements.findIndex(el => el === document.activeElement);
+      
+      if (e.shiftKey) {
+        // Shift+Tab: go to previous
+        const nextIndex = currentIndex <= 0 ? focusableElements.length - 1 : currentIndex - 1;
+        focusableElements[nextIndex].focus();
+        e.preventDefault();
+      } else {
+        // Tab: go to next
+        const nextIndex = currentIndex >= focusableElements.length - 1 ? 0 : currentIndex + 1;
+        focusableElements[nextIndex].focus();
+        e.preventDefault();
+      }
+    }
+  };
 
   // Touch handlers for mobile swipe-down-to-minimize
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -169,6 +228,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
 
   return (
     <motion.div
+      ref={containerRef}
       initial={hasOpenedBefore ? false : { opacity: 0, scale: 0.95, y: 20 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
       exit={{ opacity: 0, scale: 0.95, y: -20 }}
@@ -182,6 +242,10 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         openedWindows.add(app.id);
       }}
       onMouseLeave={() => setIsFocused(false)}
+      onKeyDown={handleKeyDown}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={`window-title-${app.id}`}
     >
       {/* Invisible Resize Handles (Desktop Only) */}
       {!isMobile && (
@@ -214,6 +278,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
         onTouchCancel={() => { touchStartRef.current = null; }}
+        id={`window-title-${app.id}`}
       >
         <div className="flex items-center gap-2 absolute left-4">
           <motion.button
@@ -221,6 +286,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
             whileTap={{ scale: 0.9 }}
             onClick={(e) => { e.stopPropagation(); onClose(); }}
             className="w-3 h-3 rounded-full bg-[#FF453A] border border-[#FF3B30] flex items-center justify-center group/btn"
+            aria-label="Close window"
           >
             <span className="material-symbols-outlined text-[8px] opacity-0 group-hover/btn:opacity-100 text-black font-bold">close</span>
           </motion.button>
@@ -229,10 +295,11 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
             whileTap={{ scale: 0.9 }}
             onClick={(e) => { e.stopPropagation(); onMinimize(); }}
             className="w-3 h-3 rounded-full bg-[#FFD60A] border border-[#FFCC00] flex items-center justify-center group/btn"
+            aria-label="Minimize window"
           >
             <span className="material-symbols-outlined text-[8px] opacity-0 group-hover/btn:opacity-100 text-black font-bold">remove</span>
           </motion.button>
-          {!isMobile && <button className="w-3 h-3 rounded-full bg-[#30D158] border border-[#28CD41]" />}
+          {!isMobile && <button className="w-3 h-3 rounded-full bg-[#30D158] border border-[#28CD41]" aria-label="Maximize window" />}
         </div>
         <div className="flex-1 text-center pointer-events-none">
           <span className="text-xs font-semibold text-white/80">{app.title}</span>

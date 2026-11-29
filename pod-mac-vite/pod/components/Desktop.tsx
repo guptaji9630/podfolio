@@ -34,6 +34,7 @@ interface DesktopProps {
 
 export const Desktop: React.FC<DesktopProps> = ({
   windows,
+  activeApp,
   onFocus,
   onClose,
   onMinimize,
@@ -47,6 +48,15 @@ export const Desktop: React.FC<DesktopProps> = ({
   accentColor,
   setAccentColor
 }) => {
+  const [isMobile, setIsMobile] = React.useState(() => window.innerWidth < 768);
+
+  React.useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 768);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
+
   const renderAppContent = (id: AppId) => {
     switch (id) {
       case 'about': return <AboutMe />;
@@ -79,10 +89,15 @@ export const Desktop: React.FC<DesktopProps> = ({
   const openWindows = windows.filter(w => w.isOpen && !w.isMinimized);
   const sortedWindows = [...openWindows].sort((a, b) => a.zIndex - b.zIndex);
 
+  // On mobile, only render the active window
+  const windowsToRender = isMobile 
+    ? sortedWindows.filter(w => w.id === activeApp)
+    : sortedWindows;
+
   return (
     <main className="flex-1 relative mt-8 mb-24 overflow-hidden p-4">
       <AnimatePresence mode="popLayout">
-        {sortedWindows.map((w, index) => (
+        {windowsToRender.map((w, index) => (
           <motion.div
             key={w.id}
             initial={{ opacity: 0 }}

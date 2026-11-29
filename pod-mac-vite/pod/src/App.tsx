@@ -92,6 +92,7 @@ const App: React.FC = () => {
         '--accent-color': accentColor,
       } as React.CSSProperties & { '--accent-color': string }}
     >
+      <a href="#main-content" className="skip-link">Skip to main content</a>
       <div className="absolute inset-0 bg-black/10 backdrop-blur-[2px] pointer-events-none" />
 
       <MenuBar 
@@ -102,22 +103,24 @@ const App: React.FC = () => {
         onBluetoothToggle={handleBluetoothToggle}
       />
 
-      <Desktop
-        windows={windows}
-        activeApp={activeApp}
-        onFocus={focusApp}
-        onClose={closeApp}
-        onMinimize={minimizeApp}
-        wallpaper={wallpaper}
-        setWallpaper={handleWallpaperChange}
-        wallpapers={WALLPAPERS}
-        wifiEnabled={wifiEnabled}
-        setWifiEnabled={handleWifiToggle}
-        bluetoothEnabled={bluetoothEnabled}
-        setBluetoothEnabled={handleBluetoothToggle}
-        accentColor={accentColor}
-        setAccentColor={handleAccentColorChange}
-      />
+      <main id="main-content" className="flex-1 relative">
+        <Desktop
+          windows={windows}
+          activeApp={activeApp}
+          onFocus={focusApp}
+          onClose={closeApp}
+          onMinimize={minimizeApp}
+          wallpaper={wallpaper}
+          setWallpaper={handleWallpaperChange}
+          wallpapers={WALLPAPERS}
+          wifiEnabled={wifiEnabled}
+          setWifiEnabled={handleWifiToggle}
+          bluetoothEnabled={bluetoothEnabled}
+          setBluetoothEnabled={handleBluetoothToggle}
+          accentColor={accentColor}
+          setAccentColor={handleAccentColorChange}
+        />
+      </main>
 
       <Dock openApp={openApp} activeApp={activeApp} windows={windows} />
     </div>

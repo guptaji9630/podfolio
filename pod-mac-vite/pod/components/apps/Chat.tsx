@@ -19,6 +19,11 @@ const typingVariants = {
 export const Chat: React.FC = () => {
   const { messages, input, setInput, isTyping, sendMessage, clearHistory, scrollRef, error } = useChat();
 
+  // Pull-to-refresh state
+  const [pullDistance, setPullDistance] = React.useState(0);
+  const [isPulling, setIsPulling] = React.useState(false);
+  const touchStartY = React.useRef(0);
+
   const handleSend = () => {
     sendMessage();
   };
@@ -28,6 +33,37 @@ export const Chat: React.FC = () => {
       e.preventDefault();
       handleSend();
     }
+  };
+
+  // Touch handlers for pull-to-refresh
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const target = e.currentTarget;
+    if (target.scrollTop === 0) {
+      touchStartY.current = e.touches[0].clientY;
+      setIsPulling(true);
+      setPullDistance(0);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isPulling) return;
+    const target = e.currentTarget;
+    if (target.scrollTop === 0) {
+      const currentY = e.touches[0].clientY;
+      const distance = currentY - touchStartY.current;
+      if (distance > 0) {
+        setPullDistance(Math.min(distance, 150)); // Cap at 150px
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (isPulling && pullDistance > 80 && error) {
+      // Trigger retry on error
+      sendMessage();
+    }
+    setIsPulling(false);
+    setPullDistance(0);
   };
 
   return (
@@ -73,9 +109,35 @@ export const Chat: React.FC = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4"
+        className="flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 touch-scroll-momentum"
         ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
       >
+        {/* Pull-to-refresh indicator */}
+        {isPulling && pullDistance > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="flex justify-center py-2 -mt-2"
+            style={{ transform: `translateY(${Math.min(pullDistance, 80)}px)` }}
+          >
+            <motion.div
+              className="flex items-center gap-2 text-white/50 text-xs"
+              animate={{ 
+                rotate: pullDistance > 80 ? 180 : 0,
+                scale: [1, 1.1, 1]
+              }}
+              transition={{ duration: 0.2 }}
+            >
+              <span className="material-symbols-outlined">keyboard_arrow_down</span>
+              <span>{pullDistance > 80 && error ? 'Release to retry' : 'Pull to refresh'}</span>
+            </motion.div>
+          </motion.div>
+        )}
+
         <AnimatePresence mode="popLayout">
           {messages.map((m, i) => (
             <motion.div

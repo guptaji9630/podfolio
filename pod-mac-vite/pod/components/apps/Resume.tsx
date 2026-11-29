@@ -127,6 +127,18 @@ export const Resume: React.FC = () => {
     }
   };
 
+  // Share function
+  const handleShare = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      await navigator.share({ title: 'Abhishek Gupta - QA Automation Engineer', url });
+    } else {
+      await navigator.clipboard.writeText(url);
+      // Toast notification would go here
+      console.log('Link copied to clipboard!');
+    }
+  };
+
   const handleDownloadPDF = async () => {
     if (downloadingRef.current) return;
     downloadingRef.current = true;
@@ -421,6 +433,15 @@ export const Resume: React.FC = () => {
                 </motion.span>
                 <span>{resume.phone}</span>
               </div>
+              <motion.button
+                onClick={handleShare}
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+                className="p-1 text-slate-300 hover:text-primary hover:bg-slate-700 rounded"
+                aria-label="Share profile"
+              >
+                <span className="material-symbols-outlined text-[14px]">share</span>
+              </motion.button>
             </motion.div>
           </motion.div>
 

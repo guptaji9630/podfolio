@@ -404,3 +404,51 @@ a,
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
+
+/* Print styles for Resume */
+@media print {
+  /* Hide all UI chrome */
+  .dock-container, 
+  .skip-link, 
+  .toc-sidebar, 
+  .toc-drawer,
+  button[aria-label="Download PDF"], 
+  .toast,
+  [role="toolbar"],
+  [role="dialog"],
+  .fixed,
+  nav[aria-label="Table of contents"] {
+    display: none !important;
+  }
+  
+  /* Resume container */
+  [data-resume-content] {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    background: white !important;
+  }
+  
+  /* Page breaks */
+  section { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  h3 { break-after: avoid; }
+  
+  /* Typography */
+  * { color: black !important; background: white !important; }
+  body { font-size: 11pt; line-height: 1.4; }
+  
+  /* Remove shadows and gradients */
+  .shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+    box-shadow: none !important;
+  }
+  
+  /* Ensure links are visible */
+  a { color: black !important; text-decoration: underline; }
+  
+  /* Page margins */
+  @page {
+    margin: 2cm;
+  }
+}

@@ -47,10 +47,12 @@ const sections = [
 export const Resume: React.FC = () => {
   const [isDownloading, setIsDownloading] = React.useState(false);
   const [downloadError, setDownloadError] = React.useState<string | null>(null);
+  const [downloadProgress, setDownloadProgress] = React.useState(0);
   const [isMobile, setIsMobile] = React.useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
   const [activeSection, setActiveSection] = React.useState('professional-summary');
   const downloadingRef = React.useRef(false);
+  const abortControllerRef = React.useRef<AbortController | null>(null);
   const tocRef = React.useRef<HTMLDivElement>(null);
   const sectionRefs = React.useRef<Record<string, HTMLDivElement>>({});
 
@@ -128,18 +130,41 @@ export const Resume: React.FC = () => {
   const handleDownloadPDF = async () => {
     if (downloadingRef.current) return;
     downloadingRef.current = true;
+    const abortController = new AbortController();
+    abortControllerRef.current = abortController;
     setIsDownloading(true);
+    setDownloadProgress(0);
     setDownloadError(null);
     try {
       const { createResumePDF } = await import('../../src/utils/resumePdf');
-      await createResumePDF().save(resume.filename, { returnPromise: true });
+      await createResumePDF({
+        onProgress: (percent) => {
+          if (!abortController.signal.aborted) {
+            setDownloadProgress(percent);
+          }
+        },
+      }).save(resume.filename, { returnPromise: true });
     } catch (error) {
-      console.error('Error generating PDF:', error);
-      setDownloadError('PDF download failed. Please try again.');
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        console.log('PDF generation cancelled');
+      } else {
+        console.error('Error generating PDF:', error);
+        setDownloadError('PDF download failed. Please try again.');
+      }
     } finally {
-      downloadingRef.current = false;
-      setIsDownloading(false);
+      if (!abortController.signal.aborted) {
+        downloadingRef.current = false;
+        setIsDownloading(false);
+        setDownloadProgress(0);
+      }
     }
+  };
+
+  const handleCancelDownload = () => {
+    abortControllerRef.current?.abort();
+    downloadingRef.current = false;
+    setIsDownloading(false);
+    setDownloadProgress(0);
   };
 
   return (
@@ -177,22 +202,41 @@ export const Resume: React.FC = () => {
           </motion.div>
 
           {/* Download PDF Button */}
-          <motion.button
-            onClick={handleDownloadPDF}
-            disabled={isDownloading}
-            whileHover={{ scale: 1.02, y: -2 }}
-            whileTap={{ scale: 0.98 }}
-            className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
-          >
-            <motion.span
-              animate={{ rotate: isDownloading ? 360 : 0 }}
-              transition={{ duration: 1, repeat: isDownloading ? Infinity : 0, ease: 'linear' }}
-              className="material-symbols-outlined text-[16px]"
+          {isDownloading ? (
+            <div className="flex items-center gap-2 bg-primary text-white px-3 py-2 rounded-lg text-xs font-semibold shadow-lg">
+              <motion.span
+                animate={{ rotate: 360 }}
+                transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+                className="material-symbols-outlined text-[16px]"
+              >
+                hourglass_empty
+              </motion.span>
+              <span className="flex-1 text-left">Generating... {downloadProgress}%</span>
+              <motion.button
+                onClick={handleCancelDownload}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="px-2 py-1 text-white/80 hover:text-white text-xs font-medium"
+              >
+                Cancel
+              </motion.button>
+            </div>
+          ) : (
+            <motion.button
+              onClick={handleDownloadPDF}
+              disabled={isDownloading}
+              whileHover={{ scale: 1.02, y: -2 }}
+              whileTap={{ scale: 0.98 }}
+              className="flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-3 py-2 rounded-lg text-xs font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg"
             >
-              {isDownloading ? 'hourglass_empty' : 'download'}
-            </motion.span>
-            {isDownloading ? 'Generating...' : 'Download PDF'}
-          </motion.button>
+              <motion.span
+                className="material-symbols-outlined text-[16px]"
+              >
+                download
+              </motion.span>
+              Download PDF
+            </motion.button>
+          )}
         </motion.div>
       )}
 
@@ -271,22 +315,41 @@ export const Resume: React.FC = () => {
         className="flex-1 overflow-y-auto p-4 md:p-8 lg:p-12 flex flex-col items-center bg-[#323232]"
       >
         {/* Mobile Download Button */}
-        <motion.button
-          onClick={handleDownloadPDF}
-          disabled={isDownloading}
-          whileHover={{ scale: 1.02, y: -2 }}
-          whileTap={{ scale: 0.98 }}
-          className="md:hidden lg:hidden mb-4 flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg w-full max-w-[600px]"
-        >
-          <motion.span
-            animate={{ rotate: isDownloading ? 360 : 0 }}
-            transition={{ duration: 1, repeat: isDownloading ? Infinity : 0, ease: 'linear' }}
-            className="material-symbols-outlined text-[18px]"
+        {isDownloading ? (
+          <div className="md:hidden lg:hidden mb-4 flex items-center justify-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg w-full max-w-[600px]">
+            <motion.span
+              animate={{ rotate: 360 }}
+              transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
+              className="material-symbols-outlined text-[18px]"
+            >
+              hourglass_empty
+            </motion.span>
+            <span className="flex-1 text-left">Generating... {downloadProgress}%</span>
+            <motion.button
+              onClick={handleCancelDownload}
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="px-2 py-1 text-white/80 hover:text-white text-sm font-medium"
+            >
+              Cancel
+            </motion.button>
+          </div>
+        ) : (
+          <motion.button
+            onClick={handleDownloadPDF}
+            disabled={isDownloading}
+            whileHover={{ scale: 1.02, y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            className="md:hidden lg:hidden mb-4 flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg w-full max-w-[600px]"
           >
-            {isDownloading ? 'hourglass_empty' : 'download'}
-          </motion.span>
-          {isDownloading ? 'Generating PDF...' : 'Download PDF'}
-        </motion.button>
+            <motion.span
+              className="material-symbols-outlined text-[18px]"
+            >
+              download
+            </motion.span>
+            Download PDF
+          </motion.button>
+        )}
 
         {downloadError && (
           <p role="alert" className="mb-4 max-w-[600px] text-sm text-red-300">

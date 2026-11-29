@@ -2,6 +2,7 @@ import React, { useState, useCallback, useEffect, lazy, Suspense } from 'react';
 import { Desktop } from '../components/Desktop';
 import { MenuBar } from '../components/MenuBar';
 import { Dock } from '../components/Dock';
+import { CommandPalette } from '../components/apps/CommandPalette';
 import type { AppWindow, AppId } from './types';
 import { useWindowManager } from './hooks/useWindowManager';
 import { WALLPAPERS } from './config/constants';
@@ -35,9 +36,24 @@ const App: React.FC = () => {
   const [accentColor, setAccentColor] = useState<string>(
     storage.get(KEYS.ACCENT_COLOR, '#0a84ff') || '#0a84ff'
   );
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
 
   const { windows, activeApp, openApp, closeApp, focusApp, minimizeApp } =
     useWindowManager(INITIAL_WINDOWS);
+
+  // Global keyboard handler for Command Palette
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Cmd+K (Mac) or Ctrl+K (Windows/Linux)
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        setIsCommandPaletteOpen(true);
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   useEffect(() => {
     const ALLOWED_GAME_IDS: AppId[] = ['dino', 'pong'];
@@ -123,6 +139,17 @@ const App: React.FC = () => {
       </main>
 
       <Dock openApp={openApp} activeApp={activeApp} windows={windows} />
+
+      <CommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        onSelect={(id) => {
+          // Handle item selection - open the corresponding app
+          if (['about', 'chat', 'mail', 'terminal', 'resume', 'settings', 'dino', 'pong'].includes(id)) {
+            openApp(id as AppId);
+          }
+        }}
+      />
     </div>
   );
 };

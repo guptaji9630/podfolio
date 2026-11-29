@@ -375,7 +375,11 @@ export const Resume: React.FC = () => {
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, type: 'spring', stiffness: 400, damping: 35 }}
           className="bg-white w-full max-w-[600px] md:w-[600px] shadow-2xl shrink-0 flex flex-col font-sans"
-        >
+          style={{
+            fontSize: 'var(--fs-body)',
+            lineHeight: '1.5',
+          }}
+>
           {/* Header */}
           <motion.div
             initial={{ opacity: 0, y: -20 }}
@@ -387,7 +391,7 @@ export const Resume: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
-              className="text-2xl md:text-3xl font-bold tracking-tight"
+              style={{ fontSize: 'var(--fs-h1)', fontWeight: 700, letterSpacing: '-0.02em' }}
             >
               {resume.name}
             </motion.h1>
@@ -395,7 +399,7 @@ export const Resume: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.55 }}
-              className="text-primary text-sm md:text-base font-semibold mt-1"
+              style={{ fontSize: 'var(--fs-h2)', fontWeight: 600, color: 'var(--color-primary)' }}
             >
               {resume.headline}
             </motion.p>
@@ -403,7 +407,7 @@ export const Resume: React.FC = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.6 }}
-              className="text-xs text-slate-400 mt-2"
+              style={{ fontSize: 'var(--fs-small)', color: '#94a3b8' }}
             >
               {resume.location}
             </motion.p>
@@ -462,9 +466,9 @@ export const Resume: React.FC = () => {
                 <motion.h2
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="text-[11px] md:text-xs font-bold uppercase tracking-widest border-b-2 border-primary pb-1 mb-3 text-slate-900"
-                >
-                  Professional Summary
+                  style={{ fontSize: 'var(--fs-h2)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', borderBottom: '2px solid var(--color-primary)', paddingBottom: '4px', marginBottom: '12px', color: '#1e293b' }}
+                  >
+                    Professional Summary
                 </motion.h2>
                 <motion.button
                   onClick={() => copySectionLink('professional-summary')}
@@ -480,7 +484,7 @@ export const Resume: React.FC = () => {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.1 }}
-                className="text-[10px] md:text-[11px] leading-relaxed text-slate-700"
+                style={{ fontSize: 'var(--fs-body)', lineHeight: 1.7, color: '#374151' }}
               >
                 {resume.summary}
               </motion.p>
@@ -496,7 +500,7 @@ export const Resume: React.FC = () => {
                 <motion.h2
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  className="text-[11px] md:text-xs font-bold uppercase tracking-widest border-b-2 border-slate-300 pb-1 mb-3 text-slate-900"
+                  style={{ fontSize: 'var(--fs-h2)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', borderBottom: '2px solid var(--color-primary)', paddingBottom: '4px', marginBottom: '12px', color: '#1e293b' }}
                 >
                   Technical Skills
                 </motion.h2>
@@ -517,12 +521,12 @@ export const Resume: React.FC = () => {
                 {resume.skills.map((skill) => (
                   <motion.div key={skill.label} variants={itemVariants}>
                     <motion.h4
-                      className="text-[9px] md:text-[10px] font-bold text-primary uppercase mb-1.5"
+                      style={{ fontSize: 'var(--fs-h2)', fontWeight: 700, color: 'var(--color-primary)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}
                     >
                       {skill.label}
                     </motion.h4>
                     <motion.p
-                      className="text-[9px] md:text-[10px] text-slate-700 leading-relaxed"
+                      style={{ fontSize: 'var(--fs-body)', lineHeight: 1.6, color: '#374151' }}
                     >
                       {skill.skills}
                     </motion.p>

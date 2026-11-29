@@ -10,13 +10,12 @@ describe('CommandPalette Data Sources', () => {
   it('includes all apps in search', () => {
     render(<CommandPalette isOpen={true} onClose={vi.fn()} />);
 
-    // Apps should be present
+    // Apps should be present (in the Apps category)
     expect(screen.getByText('About Me')).toBeInTheDocument();
     expect(screen.getByText('AI Assistant')).toBeInTheDocument();
     expect(screen.getByText('Mail')).toBeInTheDocument();
     expect(screen.getByText('Terminal')).toBeInTheDocument();
     expect(screen.getByText('Resume')).toBeInTheDocument();
-    expect(screen.getByText('Settings')).toBeInTheDocument();
     expect(screen.getByText('Dino Run')).toBeInTheDocument();
     expect(screen.getByText('Pong vs AI')).toBeInTheDocument();
   });

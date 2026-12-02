@@ -28,7 +28,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
   onMinimize,
   children
 }) => {
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   const [isMounted, setIsMounted] = useState(false);
 
   // Focus management refs
@@ -234,7 +234,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       exit={{ opacity: 0, scale: 0.95, y: -20 }}
       transition={springConfig}
       style={containerStyle}
-      className={`absolute glass-panel overflow-hidden border border-white/10 flex flex-col shadow-[0_30px_60px_-12px_rgba(0,0,0,0.5)] ${isMobile ? 'rounded-none' : 'rounded-xl'}`}
+      className={`absolute glass-panel overflow-hidden border border-white/20 flex flex-col shadow-[0_30px_60px_-12px_rgba(0,0,0,0.5)], shadow-[0_0_0_1px_rgba(255,255,255,0.1)] ${isMobile ? 'rounded-none' : 'rounded-xl'}`}
       onMouseDown={() => { 
         onFocus(); 
         setIsFocused(true);
@@ -272,7 +272,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ ...springConfig400, delay: 0.1 }}
-        className="h-10 bg-[#2c2c2e]/60 border-b border-black/40 flex items-center px-4 shrink-0 cursor-move select-none relative z-50"
+        className="h-10 bg-[#2c2c2e]/80 border-b border-black/40 flex items-center px-4 shrink-0 cursor-move select-none relative z-50"
         onMouseDown={handleMouseDown}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -311,7 +311,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ delay: 0.15, duration: 0.2 }}
-        className="flex-1 overflow-hidden flex flex-col bg-[#1c1c1e]/90 backdrop-blur-xl relative"
+        className="flex-1 overflow-hidden flex flex-col bg-[#1c1c1e]/95 backdrop-blur-xl relative"
       >
         {children}
       </motion.div>

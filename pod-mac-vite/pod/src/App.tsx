@@ -119,7 +119,7 @@ const App: React.FC = () => {
         onBluetoothToggle={handleBluetoothToggle}
       />
 
-      <main id="main-content" className="flex-1 relative">
+      <main id="main-content" className="flex-1 relative flex">
         <Desktop
           windows={windows}
           activeApp={activeApp}

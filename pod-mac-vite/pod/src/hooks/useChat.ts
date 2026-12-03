@@ -24,6 +24,8 @@ export const useChat = () => {
   const conversationRef = useRef(conversationId);
   const [error, setError] = useState('');
   const requestRef = useRef<AbortController | null>(null);
+  // Store failed message for retry
+  const failedMessageRef = useRef<string>('');
   useEffect(() => () => {
     requestRef.current?.abort();
     requestRef.current = null;
@@ -59,18 +61,23 @@ export const useChat = () => {
     });
   }, [messages, isTyping]);
 
-  const sendMessage = useCallback(async () => {
-    if (!input.trim() || requestRef.current) return;
+  const sendMessage = useCallback(async (retryMessage?: string) => {
+    // Use retryMessage, or input, or failed message (for pull-to-retry after error)
+    const messageToSend = (retryMessage || input || (error && failedMessageRef.current)).trim();
+    if (!messageToSend || requestRef.current) return;
     const controller = new AbortController();
     requestRef.current = controller;
 
     const userMessage: ChatMessage = {
       role: 'user',
-      content: input.trim().slice(0, CHAT_INPUT_LIMIT),
+      content: messageToSend.slice(0, CHAT_INPUT_LIMIT),
       timestamp: new Date(),
     };
 
-    setInput('');
+    // Clear input only if not a retry (retry uses stored failed message)
+    if (!retryMessage) setInput('');
+    else failedMessageRef.current = ''; // Clear failed message on successful retry
+    
     setMessages(prev => [...prev, userMessage].slice(-CHAT_HISTORY_LIMIT));
     setError('');
     setIsTyping(true);
@@ -90,14 +97,18 @@ export const useChat = () => {
       };
       setMessages(prev => [...prev, assistantMessage].slice(-CHAT_HISTORY_LIMIT));
     } catch (error) {
-      if (!controller.signal.aborted) setError(error instanceof Error ? error.message : 'Chat request failed. Please retry.');
+      if (!controller.signal.aborted) {
+        // Store failed message for retry
+        failedMessageRef.current = messageToSend;
+        setError(error instanceof Error ? error.message : 'Chat request failed. Please retry.');
+      }
     } finally {
       if (requestRef.current === controller) {
         requestRef.current = null;
         setIsTyping(false);
       }
     }
-  }, [input, isTyping, messages]);
+  }, [input, isTyping, messages, error]);
 
   const clearHistory = useCallback(() => {
     requestRef.current?.abort();

@@ -3,10 +3,12 @@ import { resume } from '../data/resume';
 
 export interface ResumePDFOptions {
   onProgress?: (percent: number) => void;
+  signal?: AbortSignal;
 }
 
 // Native text preserves reading order and lets recruiters select/search the PDF.
 export function createResumePDF(options: ResumePDFOptions = {}) {
+  const { onProgress, signal } = options;
   const pdf = new jsPDF({ unit: 'pt', format: 'a4', compress: true });
   const margin = 40;
   const width = pdf.internal.pageSize.getWidth() - margin * 2;
@@ -16,15 +18,23 @@ export function createResumePDF(options: ResumePDFOptions = {}) {
   const totalSections = 7; // name/headline/contact, summary, skills, experience, projects, education, additional
   let currentSection = 0;
 
+  function checkAborted() {
+    if (signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+  }
+
   function reportProgress() {
+    checkAborted();
     currentSection++;
     const percent = Math.round((currentSection / totalSections) * 100);
-    options.onProgress?.(percent);
+    onProgress?.(percent);
   }
 
   pdf.setProperties({ title: `${resume.name} - QA Automation Engineer`, author: 'Abhishek Gupta' });
 
   function ensureSpace(height: number) {
+    checkAborted();
     if (y + height > bottom) {
       pdf.addPage();
       y = margin;
@@ -32,18 +42,21 @@ export function createResumePDF(options: ResumePDFOptions = {}) {
   }
 
   function text(value: string, size = 10, bold = false, indent = 0) {
+    checkAborted();
     pdf.setFont('helvetica', bold ? 'bold' : 'normal');
     pdf.setFontSize(size);
     const lines: string[] = pdf.splitTextToSize(value, width - indent);
     const lineHeight = size * 1.22;
     ensureSpace(lines.length * lineHeight);
     for (const line of lines) {
+      checkAborted();
       pdf.text(line, margin + indent, y + size);
       y += lineHeight;
     }
   }
 
   function section(title: string) {
+    checkAborted();
     // Keep the heading with at least the first few lines of its content.
     ensureSpace(65);
     y += 7;
@@ -53,6 +66,7 @@ export function createResumePDF(options: ResumePDFOptions = {}) {
   }
 
   function bullet(value: string) {
+    checkAborted();
     text(`- ${value}`, 10, false, 5);
   }
 
@@ -93,7 +107,8 @@ export function createResumePDF(options: ResumePDFOptions = {}) {
   for (const item of resume.additional) text(`${item.label}: ${item.value}`, 9);
 
   // Final progress
-  options.onProgress?.(100);
+  checkAborted();
+  onProgress?.(100);
 
   return pdf;
 }

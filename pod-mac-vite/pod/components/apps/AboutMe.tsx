@@ -28,7 +28,7 @@ export const AboutMe: React.FC = () => {
       initial="hidden"
       animate="visible"
       variants={containerVariants}
-      className="flex-1 overflow-y-auto bg-black/40 scroll-smooth"
+      className="flex-1 overflow-y-auto bg-black/60 scroll-smooth"
     >
       <motion.div
         variants={itemVariants}

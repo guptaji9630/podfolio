@@ -59,7 +59,7 @@ export const Chat: React.FC = () => {
 
   const handleTouchEnd = () => {
     if (isPulling && pullDistance > 80 && error) {
-      // Trigger retry on error
+      // Trigger retry on error with stored failed message
       sendMessage();
     }
     setIsPulling(false);

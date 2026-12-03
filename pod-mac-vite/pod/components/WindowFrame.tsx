@@ -35,6 +35,17 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
   const focusableElementsRef = useRef<HTMLElement[]>([]);
+  const observerRef = useRef<MutationObserver | null>(null);
+
+  const refreshFocusableElements = useCallback(() => {
+    const container = containerRef.current;
+    if (container) {
+      const focusableElements = container.querySelectorAll<HTMLElement>(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      );
+      focusableElementsRef.current = Array.from(focusableElements);
+    }
+  }, []);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -49,15 +60,18 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
     previouslyFocusedRef.current = document.activeElement as HTMLElement;
     
     // Focus first focusable element in dialog
+    refreshFocusableElements();
+    if (focusableElementsRef.current.length > 0) {
+      focusableElementsRef.current[0].focus();
+    }
+
+    // Set up MutationObserver to refresh focusable elements when content loads
     const container = containerRef.current;
     if (container) {
-      const focusableElements = container.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-      );
-      focusableElementsRef.current = Array.from(focusableElements);
-      if (focusableElementsRef.current.length > 0) {
-        focusableElementsRef.current[0].focus();
-      }
+      observerRef.current = new MutationObserver(() => {
+        refreshFocusableElements();
+      });
+      observerRef.current.observe(container, { childList: true, subtree: true });
     }
     
     return () => {
@@ -65,8 +79,12 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       if (previouslyFocusedRef.current) {
         previouslyFocusedRef.current.focus();
       }
+      // Cleanup observer
+      if (observerRef.current) {
+        observerRef.current.disconnect();
+      }
     };
-  }, []);
+  }, [refreshFocusableElements]);
 
   const [size, setSize] = useState({
     width: app.id === 'terminal' ? 650 : app.id === 'dino' ? 960 : 850,

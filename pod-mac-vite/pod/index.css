@@ -415,7 +415,6 @@ a,
   button[aria-label="Download PDF"], 
   .toast,
   [role="toolbar"],
-  [role="dialog"],
   .fixed,
   nav[aria-label="Table of contents"] {
     display: none !important;

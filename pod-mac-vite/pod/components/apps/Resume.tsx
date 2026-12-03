@@ -149,13 +149,17 @@ export const Resume: React.FC = () => {
     setDownloadError(null);
     try {
       const { createResumePDF } = await import('../../src/utils/resumePdf');
-      await createResumePDF({
+      const pdf = await createResumePDF({
         onProgress: (percent) => {
           if (!abortController.signal.aborted) {
             setDownloadProgress(percent);
           }
         },
-      }).save(resume.filename, { returnPromise: true });
+        signal: abortController.signal,
+      });
+      // Check abort before saving
+      if (abortController.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+      await pdf.save(resume.filename, { returnPromise: true });
     } catch (error) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         console.log('PDF generation cancelled');
@@ -328,7 +332,7 @@ export const Resume: React.FC = () => {
       >
         {/* Mobile Download Button */}
         {isDownloading ? (
-          <div className="md:hidden lg:hidden mb-4 flex items-center justify-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg w-full max-w-[600px]">
+          <div className="lg:hidden mb-4 flex items-center justify-center gap-2 bg-primary text-white px-4 py-2 rounded-lg text-sm font-semibold shadow-lg w-full max-w-[600px]">
             <motion.span
               animate={{ rotate: 360 }}
               transition={{ duration: 1, repeat: Infinity, ease: 'linear' }}
@@ -352,7 +356,7 @@ export const Resume: React.FC = () => {
             disabled={isDownloading}
             whileHover={{ scale: 1.02, y: -2 }}
             whileTap={{ scale: 0.98 }}
-            className="md:hidden lg:hidden mb-4 flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg w-full max-w-[600px]"
+            className="lg:hidden mb-4 flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 text-white px-4 py-2 rounded-lg text-sm font-semibold transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg w-full max-w-[600px]"
           >
             <motion.span
               className="material-symbols-outlined text-[18px]"

@@ -119,7 +119,7 @@ const App: React.FC = () => {
         onBluetoothToggle={handleBluetoothToggle}
       />
 
-      <main id="main-content" className="flex-1 relative flex">
+      <div id="main-content" className="flex-1 relative flex">
         <Desktop
           windows={windows}
           activeApp={activeApp}
@@ -136,7 +136,7 @@ const App: React.FC = () => {
           accentColor={accentColor}
           setAccentColor={handleAccentColorChange}
         />
-      </main>
+      </div>
 
       <Dock openApp={openApp} activeApp={activeApp} windows={windows} />
 
@@ -144,9 +144,30 @@ const App: React.FC = () => {
         isOpen={isCommandPaletteOpen}
         onClose={() => setIsCommandPaletteOpen(false)}
         onSelect={(id) => {
-          // Handle item selection - open the corresponding app
+          // Handle app IDs
           if (['about', 'chat', 'mail', 'terminal', 'resume', 'settings', 'dino', 'pong'].includes(id)) {
             openApp(id as AppId);
+            return;
+          }
+          // Handle resume sections - open resume and scroll to section
+          if (['professional-summary', 'technical-skills', 'professional-experience', 'selected-projects', 'education', 'additional-information'].includes(id)) {
+            openApp('resume');
+            // Scroll to section after a brief delay for window to open
+            setTimeout(() => {
+              const section = document.getElementById(id);
+              if (section) section.scrollIntoView({ behavior: 'smooth' });
+            }, 150);
+            return;
+          }
+          // Handle project selections - open finder or navigate to project
+          if (id.startsWith('project-')) {
+            openApp('finder');
+            return;
+          }
+          // Handle settings - open settings
+          if (['wallpaper', 'accent', 'wifi', 'bluetooth'].includes(id)) {
+            openApp('settings');
+            return;
           }
         }}
       />

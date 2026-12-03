@@ -117,7 +117,8 @@ export const Dock: React.FC<DockProps> = ({ openApp, activeApp, windows }) => {
     { id: 'settings' as AppId, icon: 'settings', label: 'Settings', color: 'bg-gray-400', iconColor: 'text-white' },
   ];
 
-  const dockContainerClass = `fixed bottom-2 md:bottom-4 left-1/2 -translate-x-1/2 z-[1000] dock-container ${isMobile && !isVisible ? 'pointer-events-none' : ''}`;
+  const dockContainerClass = `fixed bottom-2 md:bottom-4 left-1/2 -translate-x-1/2 z-[1000] dock-container`;
+  const dockInnerClass = `dock-glass flex items-end gap-2 md:gap-3 px-2 md:px-3 py-2 md:py-2.5 rounded-[20px] md:rounded-[24px] shadow-2xl h-14 md:h-[72px] transition-all duration-300 ease-out hover:px-3 md:hover:px-6 ${isMobile && !isVisible ? 'pointer-events-none opacity-0' : ''}`;
 
   return (
     <motion.div
@@ -134,8 +135,8 @@ export const Dock: React.FC<DockProps> = ({ openApp, activeApp, windows }) => {
     >
       <motion.div
         ref={dockRef}
-        className="dock-glass flex items-end gap-2 md:gap-3 px-2 md:px-3 py-2 md:py-2.5 rounded-[20px] md:rounded-[24px] shadow-2xl h-14 md:h-[72px] transition-all duration-300 ease-out hover:px-3 md:hover:px-6"
-        animate={{ opacity: 1 }}
+        className={dockInnerClass}
+        animate={{ opacity: isMobile && !isVisible ? 0 : 1 }}
       >
         {dockItems.map((item, index) => {
           const appState = windows.find(w => w.id === item.id);

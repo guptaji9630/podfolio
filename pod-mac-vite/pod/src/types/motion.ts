@@ -111,4 +111,23 @@ export const hoverLift = (y = -4): Variants => ({
   whileTap: { scale: 0.98 },
 });
 
+// Reduced motion variants for accessibility
+export const reducedMotionVariants = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: { duration: 0 } },
+  exit: { opacity: 0, transition: { duration: 0 } },
+};
+
+export const getVariants = <T extends Record<string, any>>(baseVariants: T, prefersReducedMotion: boolean): T => {
+  if (prefersReducedMotion) {
+    return {
+      ...baseVariants,
+      initial: { opacity: 0 },
+      animate: { opacity: 1, transition: { duration: 0 } },
+      exit: { opacity: 0, transition: { duration: 0 } },
+    } as T;
+  }
+  return baseVariants;
+};
+
 export type { Transition, Variants } from 'motion/react';

@@ -4,7 +4,33 @@
 <head>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Abhishek Portfolio</title>
+    <title>Abhishek Gupta - QA Automation Engineer</title>
+    
+    <!-- Open Graph -->
+    <meta property="og:type" content="profile" />
+    <meta property="og:title" content="Abhishek Gupta - QA Automation Engineer" />
+    <meta property="og:description" content="QA Automation Engineer specializing in Playwright, TypeScript, AI-assisted testing, and CI/CD pipelines." />
+    <meta property="og:image" content="https://lh3.googleusercontent.com/aida-public/AB6AXuAZKuspfKMCIjla9em5-yyL0L2JfCUWziWNGGWvJWKAYRTFNXklC2yFMRfQSl2eA2IgjAZTKxuTdOvn6fvvDk6isxUb2USGnrC4xQryummw_OzWRHIaqGDdee3EeVUNTFPVDd1zpd5kwW0rxncdqE8t0sNoHVkgh9IY5xhaKNHK7egj8pXtDWtDk3OGTF1h3vGUxLDIMLYRXcIjCWsPimCIVP2xBvSo0EdVUSn4lsSioNlOCBUgWYMhzbS8S8R0jqKdXlm-SUYHvl8m" />
+    <meta property="og:url" content="https://abhishekgupta.dev" />
+    
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Abhishek Gupta - QA Automation Engineer" />
+    <meta name="twitter:description" content="QA Automation Engineer | Playwright · TypeScript · AI-Assisted Testing · CI/CD" />
+    
+    <!-- JSON-LD Person Schema -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Abhishek Gupta",
+      "jobTitle": "QA Automation Engineer",
+      "url": "https://abhishekgupta.dev",
+      "email": "mailto:abhishekg9630@gmail.com",
+      "knowsAbout": ["Playwright", "TypeScript", "Test Automation", "CI/CD", "AI-Assisted Testing", "JavaScript", "Python", "GraphQL"],
+      "worksFor": { "@type": "Organization", "name": "Successive Digital" }
+    }
+    </script>
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com"/>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin=""/>
@@ -51,16 +77,6 @@
             overflow: hidden;
             user-select: none;
         }
-        .glass-panel {
-            backdrop-filter: blur(25px) saturate(180%);
-            -webkit-backdrop-filter: blur(25px) saturate(180%);
-        }
-        .dock-glass {
-            background: rgba(20, 20, 25, 0.4);
-            backdrop-filter: blur(25px);
-            -webkit-backdrop-filter: blur(25px);
-            border: 1px solid rgba(255, 255, 255, 0.15);
-        }
         .cursor-blink {
             animation: blink 1s step-end infinite;
         }
@@ -69,19 +85,22 @@
             50% { opacity: 0; }
         }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
-    "react/": "https://esm.sh/react@^19.2.3/",
-    "react": "https://esm.sh/react@^19.2.3"
-  }
-}
-</script>
+
 <link rel="stylesheet" href="/index.css">
 </head>
 <body class="h-screen w-screen font-display text-white selection:bg-system-blue selection:text-white">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
     <div id="root"></div>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@19.2.3",
+    "react-dom": "https://esm.sh/react-dom@19.2.3",
+    "react-dom/client": "https://esm.sh/react-dom@19.2.3/client",
+    "react/jsx-runtime": "https://esm.sh/react@19.2.3/jsx-runtime"
+  }
+}
+</script>
 <script type="module" src="/index.tsx"></script>
 </body>
 </html>

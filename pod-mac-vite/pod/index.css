@@ -104,6 +104,26 @@ a,
   border-color: var(--glass-hover);
 }
 
+/* Skip link - visually hidden until focus */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  background: var(--color-primary);
+  color: white;
+  z-index: 9999;
+  border-radius: 4px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.skip-link:focus {
+  top: 8px;
+}
+
 /* Focus visible for accessibility */
 *:focus-visible {
   outline: 2px solid var(--color-primary);
@@ -383,4 +403,59 @@ a,
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
+}
+
+/* Print styles for Resume */
+@media print {
+  /* Hide all UI chrome */
+  .dock-container, 
+  .skip-link, 
+  .toc-sidebar, 
+  .toc-drawer,
+  button[aria-label="Download PDF"], 
+  .toast,
+  [role="toolbar"],
+  .fixed,
+  nav[aria-label="Table of contents"] {
+    display: none !important;
+  }
+  
+  /* Resume container */
+  [data-resume-content] {
+    box-shadow: none !important;
+    border: none !important;
+    max-width: none !important;
+    width: 100% !important;
+    background: white !important;
+  }
+  
+  /* Page breaks */
+  section { break-inside: avoid; }
+  h2 { break-after: avoid; }
+  h3 { break-after: avoid; }
+  
+  /* Typography */
+  * { color: black !important; background: white !important; }
+  body { font-size: 11pt; line-height: 1.4; }
+  
+  /* Remove shadows and gradients */
+  .shadow, .shadow-md, .shadow-lg, .shadow-xl, .shadow-2xl {
+    box-shadow: none !important;
+  }
+  
+  /* Ensure links are visible */
+  a { color: black !important; text-decoration: underline; }
+  
+  /* Page margins */
+  @page {
+    margin: 2cm;
+  }
+}
+
+/* Fluid typography for Resume */
+[data-resume-content] {
+  --fs-h1: clamp(1.75rem, 1.5rem + 1.25vw, 2.5rem);
+  --fs-h2: clamp(1.125rem, 1rem + 0.625vw, 1.5rem);
+  --fs-body: clamp(0.875rem, 0.875rem + 0.25vw, 1rem);
+  --fs-small: clamp(0.75rem, 0.75rem + 0.125vw, 0.875rem);
 }

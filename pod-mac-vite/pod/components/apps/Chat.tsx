@@ -19,6 +19,11 @@ const typingVariants = {
 export const Chat: React.FC = () => {
   const { messages, input, setInput, isTyping, sendMessage, clearHistory, scrollRef, error } = useChat();
 
+  // Pull-to-refresh state
+  const [pullDistance, setPullDistance] = React.useState(0);
+  const [isPulling, setIsPulling] = React.useState(false);
+  const touchStartY = React.useRef(0);
+
   const handleSend = () => {
     sendMessage();
   };
@@ -28,6 +33,37 @@ export const Chat: React.FC = () => {
       e.preventDefault();
       handleSend();
     }
+  };
+
+  // Touch handlers for pull-to-refresh
+  const handleTouchStart = (e: React.TouchEvent) => {
+    const target = e.currentTarget;
+    if (target.scrollTop === 0) {
+      touchStartY.current = e.touches[0].clientY;
+      setIsPulling(true);
+      setPullDistance(0);
+    }
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isPulling) return;
+    const target = e.currentTarget;
+    if (target.scrollTop === 0) {
+      const currentY = e.touches[0].clientY;
+      const distance = currentY - touchStartY.current;
+      if (distance > 0) {
+        setPullDistance(Math.min(distance, 150)); // Cap at 150px
+      }
+    }
+  };
+
+  const handleTouchEnd = () => {
+    if (isPulling && pullDistance > 80 && error) {
+      // Trigger retry on error with stored failed message
+      sendMessage();
+    }
+    setIsPulling(false);
+    setPullDistance(0);
   };
 
   return (
@@ -73,9 +109,38 @@ export const Chat: React.FC = () => {
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4"
+        className="flex-1 overflow-y-auto p-3 md:p-4 space-y-3 md:space-y-4 touch-scroll-momentum"
         ref={scrollRef}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        role="log"
+        aria-live="polite"
+        aria-atomic="false"
       >
+        {/* Pull-to-refresh indicator */}
+        {isPulling && pullDistance > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            className="flex justify-center py-2 -mt-2"
+            style={{ transform: `translateY(${Math.min(pullDistance, 80)}px)` }}
+          >
+            <motion.div
+              className="flex items-center gap-2 text-white/50 text-xs"
+              animate={{ 
+                rotate: pullDistance > 80 ? 180 : 0,
+                scale: [1, 1.1, 1]
+              }}
+              transition={{ duration: 0.2 }}
+            >
+              <span className="material-symbols-outlined">keyboard_arrow_down</span>
+              <span>{pullDistance > 80 && error ? 'Release to retry' : 'Pull to refresh'}</span>
+            </motion.div>
+          </motion.div>
+        )}
+
         <AnimatePresence mode="popLayout">
           {messages.map((m, i) => (
             <motion.div
@@ -119,8 +184,8 @@ export const Chat: React.FC = () => {
           ))}
         </AnimatePresence>
         {isTyping && (
-          <motion.div className="flex justify-start">
-            <div className="bg-white/10 px-3 md:px-4 py-2 md:py-2.5 rounded-2xl rounded-tl-none border border-white/5">
+          <motion.div className="flex justify-start" aria-live="polite" aria-busy="true" aria-atomic="true">
+            <div className="bg-white/10 px-3 md:px-4 py-2 md:py-2.5 rounded-2xl rounded-tl-none border border-white/5" role="status">
               <motion.div
                 className="flex gap-1"
                 variants={typingVariants}
@@ -129,12 +194,13 @@ export const Chat: React.FC = () => {
                 <motion.div className="w-1.5 h-1.5 bg-white/40 rounded-full" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.2 }} />
                 <motion.div className="w-1.5 h-1.5 bg-white/40 rounded-full" animate={{ y: [0, -4, 0] }} transition={{ duration: 0.6, repeat: Infinity, delay: 0.4 }} />
               </motion.div>
+              <span className="sr-only">AI is typing</span>
             </div>
           </motion.div>
         )}
       </motion.div>
 
-      {error && <p role="alert" className="px-4 py-2 text-xs text-red-300">{error}</p>}
+      {error && <p role="alert" aria-live="assertive" className="px-4 py-2 text-xs text-red-300">{error}</p>}
       <a href="/mcp" target="_blank" rel="noreferrer" className="px-4 py-2 text-xs text-blue-300 hover:underline">Try the canvas playground ↗</a>
       {/* Input */}
       <motion.div
@@ -151,12 +217,16 @@ export const Chat: React.FC = () => {
             onKeyDown={handleKeyDown}
             placeholder="Type a message..."
             disabled={isTyping}
+            aria-label="Chat input"
+            aria-describedby="send-button"
             whileFocus={{ boxShadow: '0 0 0 3px rgba(var(--accent-color-rgb, 10, 132, 255), 0.3)' }}
             className="flex-1 bg-white/5 border border-white/10 rounded-full px-3 md:px-4 py-2 text-xs md:text-sm text-white focus:outline-none focus:ring-1 focus:ring-primary transition-all disabled:opacity-50"
           />
           <motion.button
+            id="send-button"
             onClick={handleSend}
             disabled={!input.trim() || isTyping}
+            aria-label="Send message"
             whileHover={{ scale: 1.1, rotate: 15 }}
             whileTap={{ scale: 0.9 }}
             className="w-8 h-8 md:w-9 md:h-9 bg-primary text-white rounded-full flex items-center justify-center disabled:opacity-50 transition-all shrink-0"

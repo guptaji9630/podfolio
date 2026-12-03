@@ -7,6 +7,7 @@ import { AppWindow } from '../src/types';
 
 interface WindowFrameProps {
   app: AppWindow;
+  activeApp: AppWindow['id'];
   onFocus: () => void;
   onClose: () => void;
   onMinimize: () => void;
@@ -23,6 +24,7 @@ const openedWindows = new Set<AppWindow['id']>();
 
 export const WindowFrame: React.FC<WindowFrameProps> = ({
   app,
+  activeApp,
   onFocus,
   onClose,
   onMinimize,
@@ -262,7 +264,7 @@ export const WindowFrame: React.FC<WindowFrameProps> = ({
       onMouseLeave={() => setIsFocused(false)}
       onKeyDown={handleKeyDown}
       role="dialog"
-      aria-modal="true"
+      aria-modal={activeApp === app.id}
       aria-labelledby={`window-title-${app.id}`}
     >
       {/* Invisible Resize Handles (Desktop Only) */}

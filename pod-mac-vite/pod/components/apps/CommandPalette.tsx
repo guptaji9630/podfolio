@@ -250,40 +250,44 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
                           </span>
                         </div>
                         <div className="mt-1">
-                          {categoryItems.map((item, index) => (
-                            <motion.button
-                              key={item.id}
-                              onClick={() => {
-                                onSelect?.(item.id);
-                                onClose();
-                              }}
-                              whileHover={{ backgroundColor: 'rgba(255,255,255,0.1)' }}
-                              whileTap={{ scale: 0.98 }}
-                              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors ${
-                                selectedIndex === index ? 'bg-primary/20' : 'hover:bg-white/5'
-                              }`}
-                              data-selected={selectedIndex === index}
-                              role="option"
-                              aria-selected={selectedIndex === index}
-                            >
-                              <span className="material-symbols-outlined text-[18px] text-white/70 flex-shrink-0">
-                                {item.icon}
-                              </span>
-                              <div className="flex-1 min-w-0">
-                                <span className="text-sm font-medium text-white truncate block">
-                                  {item.label}
+                          {categoryItems.map((item) => {
+                            const globalIndex = filteredItems.findIndex(i => i.id === item.id);
+                            const isSelected = globalIndex === selectedIndex;
+                            const baseClasses = 'w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors';
+                            const selectedClasses = isSelected ? 'bg-primary/20' : 'hover:bg-white/5';
+                            return (
+                              <motion.button
+                                key={item.id}
+                                onClick={() => {
+                                  onSelect?.(item.id);
+                                  onClose();
+                                }}
+                                whileHover={{ backgroundColor: 'rgba(255,255,255,0.1)' }}
+                                whileTap={{ scale: 0.98 }}
+                                className={`${baseClasses} ${selectedClasses}`}
+                                data-selected={isSelected}
+                                role="option"
+                                aria-selected={isSelected}
+                              >
+                                <span className="material-symbols-outlined text-[18px] text-white/70 flex-shrink-0">
+                                  {item.icon}
                                 </span>
-                                <span className="text-[10px] text-white/40 truncate block">
-                                  {category.label}
-                                </span>
-                              </div>
-                              {selectedIndex === index && (
-                                <span className="material-symbols-outlined text-primary text-[18px]">
-                                  chevron_right
-                                </span>
-                              )}
-                            </motion.button>
-                          ))}
+                                <div className="flex-1 min-w-0">
+                                  <span className="text-sm font-medium text-white truncate block">
+                                    {item.label}
+                                  </span>
+                                  <span className="text-[10px] text-white/40 truncate block">
+                                    {category.label}
+                                  </span>
+                                </div>
+                                {isSelected && (
+                                  <span className="material-symbols-outlined text-primary text-[18px]">
+                                    chevron_right
+                                  </span>
+                                )}
+                              </motion.button>
+                            );
+                          })}
                         </div>
                       </motion.div>
                     );

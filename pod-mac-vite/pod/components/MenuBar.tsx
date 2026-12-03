@@ -104,7 +104,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
             className="flex items-center justify-center p-1 rounded-md hover:bg-white/10 transition-colors"
             role="switch"
             aria-label={bluetoothEnabled ? 'Disable Bluetooth' : 'Enable Bluetooth'}
-            aria-pressed={bluetoothEnabled}
+            aria-checked={bluetoothEnabled}
             tabIndex={0}
           >
             <motion.span
@@ -131,7 +131,7 @@ export const MenuBar: React.FC<MenuBarProps> = ({
             className="flex items-center justify-center p-1 rounded-md hover:bg-white/10 transition-colors"
             role="switch"
             aria-label={wifiEnabled ? 'Disable Wi-Fi' : 'Enable Wi-Fi'}
-            aria-pressed={wifiEnabled}
+            aria-checked={wifiEnabled}
             tabIndex={0}
           >
             <motion.span

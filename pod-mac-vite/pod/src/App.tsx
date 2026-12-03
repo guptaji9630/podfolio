@@ -80,6 +80,19 @@ const App: React.FC = () => {
     return () => window.removeEventListener('message', handleMessage);
   }, [openApp]);
 
+  // Open Resume when a resume-section hash is present (for copied section links)
+  useEffect(() => {
+    const hash = window.location.hash.slice(1);
+    const resumeSections = ['professional-summary', 'technical-skills', 'professional-experience', 'selected-projects', 'education', 'additional-information'];
+    if (hash && resumeSections.includes(hash)) {
+      openApp('resume');
+      setTimeout(() => {
+        const section = document.getElementById(hash);
+        if (section) section.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+    }
+  }, [openApp]);
+
   const handleWallpaperChange = useCallback((url: string) => {
     setWallpaper(url);
     storage.set(KEYS.WALLPAPER, url);
@@ -119,7 +132,7 @@ const App: React.FC = () => {
         onBluetoothToggle={handleBluetoothToggle}
       />
 
-      <div id="main-content" className="flex-1 relative flex">
+      <div id="main-content" role="main" className="flex-1 relative flex">
         <Desktop
           windows={windows}
           activeApp={activeApp}

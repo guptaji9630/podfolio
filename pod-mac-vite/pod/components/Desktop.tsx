@@ -107,6 +107,7 @@ export const Desktop: React.FC<DesktopProps> = ({
           >
             <WindowFrame
               app={w}
+              activeApp={activeApp}
               onFocus={() => onFocus(w.id)}
               onClose={() => onClose(w.id)}
               onMinimize={() => onMinimize(w.id)}

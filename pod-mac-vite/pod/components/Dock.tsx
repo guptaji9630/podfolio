@@ -160,7 +160,7 @@ export const Dock: React.FC<DockProps> = ({ openApp, activeApp, windows }) => {
               role="button"
               aria-label={item.label}
               aria-pressed={isActive}
-              tabIndex={isMobile ? 0 : -1}
+              tabIndex={0}
             >
               <motion.span
                 animate={{ 
